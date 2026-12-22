@@ -88,8 +88,7 @@ jobs:
         run: |
           oc login \
             --token=${{ secrets.OCP_TOKEN }} \
-            --insecure-skip-tls-verify \
-            --server=https://api.devops24.cloud2.se:6443
+            --server=${{ secrets.OCP_SERVER }}
 
       - name: Check deployment files exist
         run: |
@@ -106,4 +105,4 @@ jobs:
       - name: Deploy on OpenShift
         run: |
           oc project test-miljo2 || oc new-project test-miljo2
-          oc apply -f deployment\
+          oc apply -f deployment/
