@@ -144,6 +144,16 @@ spec:
           ports:
             - containerPort: 8080
           env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-password
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-password
+                  key: password
             - name: DB_HOST
               valueFrom:
                 configMapKeyRef:

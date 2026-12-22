@@ -52,7 +52,7 @@ spec:
       volumes:
         - name: postgres-data
           persistentVolumeClaim:
-            claimName: postgres-pvc
+            claimName: arash-postgres-pvc
 ---
 apiVersion: v1
 kind: Service
@@ -144,6 +144,16 @@ spec:
           ports:
             - containerPort: 8080
           env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-password
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-password
+                  key: password
             - name: DB_HOST
               valueFrom:
                 configMapKeyRef:

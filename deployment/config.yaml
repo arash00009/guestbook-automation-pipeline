@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: guestbook-config
+  name: db-config
 data:
   db-name: guestbook
   db-host: postgres

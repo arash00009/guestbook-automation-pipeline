@@ -2,7 +2,7 @@
 
 # Cloud-Native Guestbook: OpenShift Distributed System
 
-[![GitHub Actions CI/CD](https://github.com/DITT_ANVÄNDARNAMN/DITT_REPO/actions/workflows/main.yml/badge.svg)](https://github.com/DITT_ANVÄNDARNAMN/DITT_REPO/actions)
+[![Build and Deploy](https://github.com/arash00009/guestbook-automation-pipeline/actions/workflows/main.yml/badge.svg)](https://github.com/arash00009/guestbook-automation-pipeline/actions)
 ![Platform: OpenShift](https://img.shields.io/badge/Platform-OpenShift-red.svg)
 ![Architecture: Multi-tier](https://img.shields.io/badge/Architecture-Multi--tier-blue.svg)
 
@@ -32,7 +32,7 @@ graph TD
 
 ## 🛠 Nyckelfunktioner
 
-*   **CI/CD Automation:** Integrerat GitHub Actions-workflow för automatiserad validering av konfiguration och kod vid varje push/pull request.
+*   **CI/CD Automation:** GitHub Actions bygger, publicerar och deployar vid push till `main`.
 *   **Container Optimization:** Använder *multi-stage builds* (Red Hat UBI-images) för att minimera attackytan och hålla image-storleken nere.
 *   **State Management:** Implementerad persistent lagring (PV/PVC) för databasstabilitet.
 *   **Säkerhet:** Separation av känslig data via **Secrets** och applikationsinställningar via **ConfigMaps**.
@@ -65,10 +65,12 @@ upstream backend {
 
 ## 🤖 Automatisering (GitHub Actions)
 
-Projektet använder GitHub Actions för att säkerställa hög kodkvalitet. Workflowet inkluderar:
-1.  **Linting:** Kontroll av YAML-filer och syntax.
-2.  **Build Validation:** Verifiering att container-images kan byggas korrekt.
-3.  **Security Scan:** Grundläggande scanning av konfigurationsfiler.
+Workflowet i `.github/workflows/main.yml` körs vid push till `main`:
+1.  **Bygge:** container-images för frontend och backend.
+2.  **Publicering:** images skickas till GitHub Container Registry.
+3.  **Deploy:** manifesten i `deployment/` appliceras med `oc`. Kräver `OCP_TOKEN` och `OCP_SERVER` som GitHub Secrets.
+
+Det finns inga automatiska tester, ingen linting och ingen säkerhetsskanning.
 
 ---
 
@@ -79,12 +81,13 @@ Projektet använder GitHub Actions för att säkerställa hög kodkvalitet. Work
 *   `oc` CLI installerat.
 
 ### Installation i urval
-1.  **Kloning:** `git clone https://github.com/DITT_ANVÄNDARNAMN/OPENSHIFT-LABB.git`
+1.  **Kloning:** `git clone https://github.com/arash00009/guestbook-automation-pipeline.git`
 2.  **Deploy av databas:** Skapa PersistentVolumeClaims och kör PostgreSQL/Redis pods.
 3.  **Konfiguration:** Applicera Secrets och ConfigMaps:
     ```bash
-    oc create secret generic db-pass --from-literal=password=YOUR_SECURE_PASS
-    oc apply -f k8s/configmap.yaml
+    oc create secret generic db-password --from-literal=username=guestbook --from-literal=password=YOUR_SECURE_PASS
+    oc create secret generic redis-password --from-literal=password=YOUR_SECURE_PASS
+    oc apply -f deployment/config.yaml
     ```
 4.  **Exponering:** Skapa en Route för att nå frontend externt:
     ```bash
@@ -111,9 +114,9 @@ curl -i http://<route-url>/api/stats
 Som en del av arkitekturen har följande val gjorts:
 *   **High Availability:** Backend är konfigurerad för horisontell skalning (2+ repliker).
 *   **Caching Strategi:** Redis minskar belastningen på PostgreSQL för lästunga operationer (statistik).
-*   **Säkerhet:** Inga råa lösenord finns i källkoden; allt injiceras via miljövariabler i OpenShift.
+*   **Säkerhet:** Lösenord injiceras som miljövariabler från Secrets i klustret. Tidigare versioner hade demolösenord incheckade som base64; de är borttagna och ska inte återanvändas.
 
 ---
-*Detta projekt är skapat som en del av CI/CD kurs. Vid frågor, vänligen kontakta Arash Rahimi: arash_rahimi92@hotmail.com.*
+*Skolprojekt och fork. Applikationskoden kommer från kursmaterialet av Jonas Björk, och andra studerande har bidragit (se commit-historiken). Vid frågor, vänligen kontakta Arash Rahimi: arash_rahimi92@hotmail.com.*
 
 ---
